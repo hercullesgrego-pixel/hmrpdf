@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="exported_pdfs"
+        path="exported/" />
+    <cache-path
+        name="shared_pdfs"
+        path="shared/" />
+    <cache-path
+        name="shared_exports_pdfs"
+        path="shared_exports/" />
+    <files-path
+        name="sample_pdfs"
+        path="samples/" />
+    <files-path
+        name="imported_pdfs"
+        path="imports/" />
+</paths>

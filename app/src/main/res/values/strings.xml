@@ -1,0 +1,142 @@
+<resources>
+    <string name="app_name">HMRreader PDF</string>
+
+    <!-- Library -->
+    <string name="library_filter_all">Todos (%1$d)</string>
+    <string name="library_filter_favorites">Favoritos (%1$d)</string>
+    <string name="library_filter_recents">Recentes</string>
+    <string name="library_search_hint">Buscar documento por nome…</string>
+    <string name="library_empty_subtitle">Seus PDFs ficam organizados localmente neste dispositivo com histórico de leitura, busca textual e assinatura manuscrita 100% offline.</string>
+    <string name="library_no_favorites">Nenhum documento marcado como favorito.</string>
+    <string name="library_no_search_results">Nenhum PDF encontrado para essa busca.</string>
+    <string name="library_show_all">Mostrar todos</string>
+    <string name="sort_recent">Mais recentes</string>
+    <string name="sort_name">Nome (A–Z)</string>
+    <string name="sort_size">Maior tamanho</string>
+    <string name="cd_search_library">Buscar na biblioteca</string>
+    <string name="cd_toggle_layout">Alternar entre lista e grade</string>
+    <string name="cd_sort_documents">Ordenar documentos</string>
+    <string name="cd_toggle_favorite">Favoritar documento</string>
+    <string name="cd_remove_document">Remover da biblioteca</string>
+
+    <!-- Reader Top bar & Search -->
+    <string name="cd_back">Voltar</string>
+    <string name="cd_search_in_pdf">Buscar texto no PDF</string>
+    <string name="search_pdf_placeholder">Buscar palavra no PDF…</string>
+    <string name="search_pdf_button">Buscar</string>
+    <string name="search_match_counter">%1$d/%2$d (Pág. %3$d)</string>
+    <string name="search_no_matches">Nenhuma ocorrência encontrada em %1$d páginas.</string>
+    <string name="search_no_text_layer">PDF sem camada de texto selecionável (possivelmente digitalizado). Busca funciona apenas em texto nativo, sem OCR.</string>
+    <string name="cd_prev_match">Ocorrência anterior</string>
+    <string name="cd_next_match">Próxima ocorrência</string>
+    <string name="cd_toggle_reading_orientation">Alternar leitura vertical ou horizontal</string>
+    <string name="resume_prompt_title">Continuar de onde parou?</string>
+    <string name="resume_prompt_action">Ir para pág. %1$d</string>
+    <string name="resume_prompt_dismiss">Ignorar</string>
+
+    <!-- Top bar -->
+    <string name="action_prev_page">Ant</string>
+    <string name="action_next_page">Próx</string>
+    <string name="cd_prev_page">Página anterior</string>
+    <string name="cd_next_page">Próxima página</string>
+    <string name="cd_undo">Desfazer última alteração</string>
+    <string name="cd_reset_zoom">Redefinir zoom</string>
+    <string name="page_indicator_empty">Nenhum PDF</string>
+    <string name="page_indicator_format">Página %1$d / %2$d</string>
+
+    <!-- Mode banner -->
+    <string name="mode_read_banner">Modo: Leitura (Pinça ou toque duplo para zoom)</string>
+    <string name="mode_sign_banner">Modo: Assinar (Arraste ou redimensione)</string>
+    <string name="mode_text_banner">Modo: Adicionar Texto (Toque no PDF)</string>
+    <string name="mode_draw_banner">Modo: Desenhar (Deslize sobre a página)</string>
+    <string name="mode_read_short">Leitura</string>
+
+    <!-- Bottom bar actions -->
+    <string name="action_open_pdf">Abrir PDF</string>
+    <string name="action_sign">Assinar</string>
+    <string name="action_add_text">Adicionar Texto</string>
+    <string name="action_draw">Desenhar</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_share">Compartilhar</string>
+
+    <!-- Empty state -->
+    <string name="empty_title">HMRreader PDF</string>
+    <string name="empty_subtitle">Abra um arquivo PDF do dispositivo para assinar à mão, adicionar textos e fazer anotações livres.</string>
+    <string name="action_open_sample">Testar com Contrato de Exemplo</string>
+    <string name="cd_empty_illustration">Ilustração de documento PDF sendo assinado com caneta-tinteiro</string>
+
+    <!-- Signature sheet -->
+    <string name="signature_sheet_title">Criar Assinatura</string>
+    <string name="signature_sheet_hint">Assine aqui com o dedo ou caneta</string>
+    <string name="signature_clear">Limpar</string>
+    <string name="signature_insert">Inserir no PDF</string>
+    <string name="signature_saved_section">Assinaturas recentes</string>
+    <string name="signature_color_label">Cor da tinta</string>
+    <string name="signature_stroke_label">Traço</string>
+    <string name="stroke_thin">Fino</string>
+    <string name="stroke_medium">Médio</string>
+    <string name="stroke_thick">Grosso</string>
+
+    <!-- Text annotation dialog -->
+    <string name="text_dialog_title_new">Adicionar Texto</string>
+    <string name="text_dialog_title_edit">Editar Texto</string>
+    <string name="text_dialog_placeholder">Digite seu texto ou data…</string>
+    <string name="text_dialog_size">Tamanho: %1$d pt</string>
+    <string name="text_dialog_bold">Negrito</string>
+    <string name="text_dialog_cancel">Cancelar</string>
+    <string name="text_dialog_confirm">Aplicar</string>
+    <string name="text_quick_date">Inserir data de hoje</string>
+
+    <!-- Draw controls -->
+    <string name="draw_highlighter">Marca-texto</string>
+    <string name="draw_pen">Caneta</string>
+    <string name="draw_done">Concluir</string>
+
+    <!-- Selection controls -->
+    <string name="cd_delete_annotation">Excluir anotação</string>
+    <string name="cd_edit_annotation">Editar texto</string>
+    <string name="cd_resize_annotation">Redimensionar</string>
+    <string name="cd_close">Fechar</string>
+
+    <!-- Settings & Privacy -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_appearance_section">Aparência</string>
+    <string name="settings_theme_label">Tema do aplicativo</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="settings_layout_label">Visualização da biblioteca</string>
+    <string name="layout_list">Lista</string>
+    <string name="layout_grid">Grade</string>
+    <string name="settings_company_section">Desenvolvedor</string>
+    <string name="settings_privacy_section">Política de Privacidade (100% Offline)</string>
+    <string name="settings_privacy_body">Este aplicativo opera integralmente de forma local no seu dispositivo, sem conexão obrigatória à internet, sem envio de documentos para servidores externos e sem coleta de telemetria.\n\n• Acesso a arquivos: utiliza exclusivamente o Storage Access Framework (SAF) do Android, abrindo somente os arquivos selecionados por você.\n• Histórico e assinaturas: o histórico de leitura, favoritos e assinaturas reutilizáveis ficam salvos apenas no armazenamento privado do aplicativo neste aparelho.\n• Sem OCR em nuvem: a busca textual analisa apenas a camada de texto nativa do próprio PDF no dispositivo.</string>
+    <string name="settings_data_section">Dados locais</string>
+    <string name="settings_clear_history">Limpar histórico da biblioteca</string>
+    <string name="settings_clear_history_desc">Remove apenas os atalhos e histórico do aplicativo. Seus arquivos PDF originais no dispositivo não serão apagados.</string>
+    <string name="settings_clear_confirm_title">Limpar histórico?</string>
+    <string name="settings_clear_confirm_body">Os documentos serão removidos da lista de recentes e favoritos, mantendo seus arquivos PDF intactos no aparelho.</string>
+    <string name="settings_clear_confirm_action">Limpar</string>
+    <string name="settings_history_cleared">Histórico da biblioteca limpo.</string>
+
+    <!-- Status & messages -->
+    <string name="loading_opening">Abrindo documento PDF…</string>
+    <string name="loading_saving">Exportando PDF assinado…</string>
+    <string name="msg_saved_success">PDF salvo com sucesso!</string>
+    <string name="msg_open_error">Não foi possível abrir o arquivo PDF.</string>
+    <string name="msg_save_error">Erro ao salvar o documento PDF.</string>
+    <string name="msg_no_pdf_to_save">Abra um PDF antes de salvar.</string>
+    <string name="msg_sample_loaded">Contrato de exemplo carregado (3 páginas).</string>
+    <string name="msg_undo_done">Alteração desfeita.</string>
+    <string name="share_chooser_title">Compartilhar PDF assinado</string>
+
+    <!-- About dialog -->
+    <string name="cd_about_app">Sobre o aplicativo</string>
+    <string name="about_title">HMRreader PDF</string>
+    <string name="about_version_format">Versão %1$s (Build %2$d)</string>
+    <string name="about_creator_label">Desenvolvido por</string>
+    <string name="about_cnpj_format">CNPJ: %1$s</string>
+    <string name="about_phone_format">Telefone: %1$s</string>
+    <string name="about_city_format">Cidade: %1$s</string>
+    <string name="about_copyright_format">Copyright © 2026 %1$s. Todos os direitos reservados.</string>
+</resources>

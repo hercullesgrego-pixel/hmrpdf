@@ -1,0 +1,6 @@
+{
+  "name": "HMRreader PDF",
+  "description": "Leitor e assinador de PDF nativo offline da Horus Tecnologia com biblioteca local, busca textual, favoritos, assinatura manuscrita e anotações.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
