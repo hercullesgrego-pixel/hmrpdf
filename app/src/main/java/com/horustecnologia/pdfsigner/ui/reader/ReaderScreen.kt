@@ -161,6 +161,7 @@ private enum class PageOrganizerIntent {
 fun ReaderScreen(
     uri: Uri,
     viewModel: ReaderViewModel,
+    saveToHistory: Boolean = true,
     onBack: () -> Unit,
     onPickDocumentAgain: (Uri) -> Unit
 ) {
@@ -218,8 +219,8 @@ fun ReaderScreen(
         }
     }
 
-    LaunchedEffect(uri) {
-        viewModel.loadDocument(uri)
+    LaunchedEffect(uri, saveToHistory) {
+        viewModel.loadDocument(uri, saveToHistory = saveToHistory)
     }
 
     DisposableEffect(uri) {
@@ -252,7 +253,7 @@ fun ReaderScreen(
         viewModel.consumeSnackbar()
     }
 
-    BackHandler {
+    BackHandler(enabled = true) {
         when {
             state.selectedAnnotation != null -> viewModel.selectAnnotation(null)
             state.editorMode != EditorMode.READ -> viewModel.activateMode(EditorMode.READ)
@@ -601,7 +602,7 @@ fun ReaderScreen(
                                 onClick = onBack,
                                 modifier = Modifier.testTag("btn_reader_back_to_library")
                             ) {
-                                Text("Voltar para Biblioteca")
+                                Text(if (saveToHistory) "Voltar para Biblioteca" else "Fechar")
                             }
                         }
                     }
@@ -962,7 +963,7 @@ fun ReaderScreen(
 
         val submitPassword = {
             if (passwordInput.isNotEmpty()) {
-                viewModel.loadDocument(uri, password = passwordInput)
+                viewModel.loadDocument(uri, password = passwordInput, saveToHistory = saveToHistory)
             }
         }
 

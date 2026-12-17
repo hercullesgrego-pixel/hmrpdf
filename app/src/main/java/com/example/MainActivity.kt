@@ -78,6 +78,9 @@ class MainActivity : ComponentActivity() {
     private val driveSyncManager by lazy { GoogleDriveSyncManager(applicationContext, preferences) }
     private val repository by lazy { DocumentRepository.getInstance(applicationContext) }
 
+    // Indica sessão aberta diretamente por app externo (WhatsApp, Gmail, Gerenciador)
+    private var isExternalSession by mutableStateOf(false)
+
     // Atualizado somente por onNewIntent quando o app já está aberto
     private var externalIncomingUri by mutableStateOf<Uri?>(null)
 
@@ -86,6 +89,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val initialExternalUri = extractPdfUriFromIntent(intent)
+        if (initialExternalUri != null) {
+            isExternalSession = true
+        }
 
         setContent {
             val themeMode by preferences.themeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.SYSTEM)
@@ -104,7 +110,8 @@ class MainActivity : ComponentActivity() {
             val currentBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = currentBackStackEntry?.destination?.route
 
-            fun openReaderWith(uri: Uri) {
+            fun openReaderFromApp(uri: Uri) {
+                isExternalSession = false
                 selectedPdfUri = uri
                 navController.navigate("reader") {
                     launchSingleTop = true
@@ -124,7 +131,7 @@ class MainActivity : ComponentActivity() {
                         origin = DocumentOpenOrigin.PICKER,
                         relinkFromUri = relink?.oldUriString
                     ).onSuccess { stableUri ->
-                        openReaderWith(uri = stableUri)
+                        openReaderFromApp(uri = stableUri)
                     }.onFailure { err ->
                         Toast.makeText(
                             this@MainActivity,
@@ -135,16 +142,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Reage a novos PDFs recebidos via onNewIntent (WhatsApp, Gmail, Gerenciador de Arquivos)
+            // Reage a novos PDFs recebidos via onNewIntent (WhatsApp, Gmail, Gerenciador de Arquivos):
+            // limpa a pilha de navegação para que a Biblioteca nunca apareça ao pressionar Voltar
             LaunchedEffect(externalIncomingUri) {
                 val incoming = externalIncomingUri ?: return@LaunchedEffect
                 externalIncomingUri = null
-                openReaderWith(uri = incoming)
+                isExternalSession = true
+                selectedPdfUri = incoming
+                navController.navigate("reader") {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
             }
 
             // Sugere definir como leitor padrão apenas na tela da Biblioteca e fora da Main Thread
-            LaunchedEffect(onboardingCompleted, shouldPromptDefault, showManualTour, currentRoute) {
-                if (currentRoute == "library" &&
+            LaunchedEffect(onboardingCompleted, shouldPromptDefault, showManualTour, currentRoute, isExternalSession) {
+                if (!isExternalSession &&
+                    currentRoute == "library" &&
                     onboardingCompleted == true &&
                     !showManualTour &&
                     shouldPromptDefault
@@ -182,7 +196,7 @@ class MainActivity : ComponentActivity() {
                                     openDocumentLauncher.launch(arrayOf("application/pdf"))
                                 },
                                 onOpenDocumentUri = { uri ->
-                                    openReaderWith(uri)
+                                    openReaderFromApp(uri)
                                 },
                                 onOpenMenu = {
                                     navController.navigate("menu")
@@ -197,11 +211,10 @@ class MainActivity : ComponentActivity() {
                             val pdfUri = selectedPdfUri
                             if (pdfUri == null) {
                                 LaunchedEffect(Unit) {
-                                    if (!navController.popBackStack()) {
-                                        navController.navigate("library") {
-                                            popUpTo("reader") { inclusive = true }
-                                            launchSingleTop = true
-                                        }
+                                    if (isExternalSession) {
+                                        finish()
+                                    } else {
+                                        navController.popBackStack()
                                     }
                                 }
                                 return@composable
@@ -212,12 +225,13 @@ class MainActivity : ComponentActivity() {
                             ReaderScreen(
                                 uri = pdfUri,
                                 viewModel = readerViewModel,
+                                saveToHistory = !isExternalSession,
                                 onBack = {
-                                    if (!navController.popBackStack()) {
-                                        navController.navigate("library") {
-                                            popUpTo("reader") { inclusive = true }
-                                            launchSingleTop = true
-                                        }
+                                    if (isExternalSession) {
+                                        readerViewModel.cleanupExternalSessionIfNeeded()
+                                        finish()
+                                    } else {
+                                        navController.popBackStack()
                                     }
                                 },
                                 onPickDocumentAgain = { failedUri ->
@@ -256,7 +270,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    if ((currentRoute == "library" && onboardingCompleted == false) || showManualTour) {
+                    if ((!isExternalSession && currentRoute == "library" && onboardingCompleted == false) || showManualTour) {
                         OnboardingTourOverlay(
                             onFinishTour = {
                                 showManualTour = false
@@ -267,7 +281,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    if (showDefaultDialog && currentRoute == "library") {
+                    if (!isExternalSession && showDefaultDialog && currentRoute == "library") {
                         DefaultPdfPromptDialog(
                             onDefineNow = {
                                 showDefaultDialog = false
@@ -292,7 +306,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        externalIncomingUri = extractPdfUriFromIntent(intent)
+        val incoming = extractPdfUriFromIntent(intent)
+        if (incoming != null) {
+            isExternalSession = true
+            externalIncomingUri = incoming
+        }
     }
 
     private fun extractPdfUriFromIntent(intent: Intent?): Uri? {

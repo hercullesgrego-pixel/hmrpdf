@@ -116,7 +116,7 @@ fun TextAnnotationDialog(
                 // Quick insert today's date
                 AssistChip(
                     onClick = {
-                        val today = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date())
+                        val today = SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("pt-BR")).format(Date())
                         textValue = if (textValue.isBlank()) today else "$textValue $today"
                     },
                     leadingIcon = {

@@ -5,6 +5,7 @@
  */
 package com.horustecnologia.pdfsigner.data.repository
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -185,9 +186,13 @@ class DocumentRepository(
         dao.updatePermissionStatus(uriString, hasLostPermission = true)
     }
 
-    private suspend fun copyToPrivateCache(uri: Uri, originalName: String): Uri? = withContext(Dispatchers.IO) {
+    private suspend fun copyToPrivateCache(
+        uri: Uri,
+        originalName: String,
+        targetDirName: String = "recent_pdfs"
+    ): Uri? = withContext(Dispatchers.IO) {
         try {
-            val cacheDir = File(context.filesDir, "recent_pdfs").apply { mkdirs() }
+            val cacheDir = File(context.filesDir, targetDirName).apply { mkdirs() }
             val cleanBase = originalName
                 .substringAfterLast('/')
                 .substringAfterLast('\\')
@@ -240,14 +245,71 @@ class DocumentRepository(
         }
     }
 
+    /**
+     * Remove arquivos temporários criados em sessões externas efêmeras (ex: WhatsApp)
+     * para não deixar nenhum rastro no armazenamento do dispositivo.
+     */
+    suspend fun cleanupExternalTempFiles() = withContext(Dispatchers.IO) {
+        runCatching {
+            val ephemeralDir = File(context.filesDir, EXTERNAL_EPHEMERAL_DIR)
+            if (ephemeralDir.exists()) {
+                ephemeralDir.listFiles()?.forEach { file ->
+                    runCatching { file.delete() }
+                }
+            }
+        }
+    }
+
     suspend fun openAndRegisterDocument(
         uri: Uri,
-        password: String? = null
+        password: String? = null,
+        saveToHistory: Boolean = true
     ): Pair<PdfOpenResult, PdfDocumentEntity?> = withContext(Dispatchers.IO) {
         val initialMetadata = extractFileMetadata(uri)
+
+        if (!saveToHistory) {
+            // Sessão externa efêmera (ex: WhatsApp): não persiste permissão, não grava no Room
+            // e abre diretamente a URI recebida (usando cópia efêmera só se o provedor for stream-only)
+            var usableUri = uri
+            var result = pdfEngine.openDocument(usableUri, password)
+            if (result is PdfOpenResult.Error &&
+                uri.scheme.equals("content", ignoreCase = true) &&
+                (result.type == PdfErrorType.FILE_NOT_FOUND || result.type == PdfErrorType.CORRUPTED_OR_INVALID)
+            ) {
+                val ephemeralUri = copyToPrivateCache(
+                    uri = uri,
+                    originalName = initialMetadata.first,
+                    targetDirName = EXTERNAL_EPHEMERAL_DIR
+                )
+                if (ephemeralUri != null) {
+                    usableUri = ephemeralUri
+                    result = pdfEngine.openDocument(usableUri, password)
+                }
+            }
+
+            if (result is PdfOpenResult.Success) {
+                val finalMetadata = if (usableUri != uri) extractFileMetadata(usableUri) else initialMetadata
+                val displayName = finalMetadata.first.ifBlank { initialMetadata.first }
+                val sizeBytes = if (finalMetadata.second > 0L) finalMetadata.second else initialMetadata.second
+                val ephemeralEntity = PdfDocumentEntity(
+                    uriString = usableUri.toString(),
+                    displayName = displayName,
+                    sizeBytes = sizeBytes,
+                    pageCount = result.pageCount,
+                    lastOpenedAt = System.currentTimeMillis(),
+                    lastReadPage = 0,
+                    lastZoomScale = 1f,
+                    isFavorite = false,
+                    hasLostPermission = false
+                )
+                return@withContext Pair(result, ephemeralEntity)
+            }
+            return@withContext Pair(result, null)
+        }
+
         val isPersisted = persistUriPermissionIfPossible(uri)
 
-        // Se o provedor não permitir permissão persistente (ex: WhatsApp, Gmail, gerenciador temporário),
+        // Se o provedor não permitir permissão persistente (ex: gerenciador temporário),
         // copia imediatamente com buffer de 64 KB para filesDir/recent_pdfs/ e salva URI file:// no Room
         val usableUri = if (!isPersisted && uri.scheme.equals("content", ignoreCase = true)) {
             copyToPrivateCache(uri, initialMetadata.first) ?: uri
@@ -593,7 +655,9 @@ class DocumentRepository(
 
     companion object {
         private const val PRIVATE_COPY_BUFFER_BYTES = 64 * 1024
+        private const val EXTERNAL_EPHEMERAL_DIR = "external_ephemeral"
 
+        @SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: DocumentRepository? = null
 

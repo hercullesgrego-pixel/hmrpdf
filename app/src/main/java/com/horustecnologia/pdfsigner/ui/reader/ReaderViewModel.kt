@@ -149,10 +149,16 @@ class ReaderViewModel(
     }
 
     private var requestedUri: Uri? = null
+    private var currentSaveToHistory: Boolean = true
 
-    fun loadDocument(uri: Uri, password: String? = null) {
+    fun loadDocument(
+        uri: Uri,
+        password: String? = null,
+        saveToHistory: Boolean = true
+    ) {
         if (password == null &&
             (requestedUri == uri || activeUri == uri) &&
+            currentSaveToHistory == saveToHistory &&
             _uiState.value.pageCount > 0 &&
             _uiState.value.errorMessage == null &&
             !_uiState.value.isPasswordRequired
@@ -162,6 +168,7 @@ class ReaderViewModel(
         requestedUri = uri
         activeUri = uri
         activeContentUri = null
+        currentSaveToHistory = saveToHistory
         searchJob?.cancel()
         preloadSearchJob?.cancel()
         pageDimensionsJob?.cancel()
@@ -179,8 +186,16 @@ class ReaderViewModel(
         )
 
         viewModelScope.launch {
-            val savedBeforeOriginal = repository.getSavedProgress(uri.toString())
-            val (result, entity) = repository.openAndRegisterDocument(uri, password)
+            val savedBeforeOriginal = if (saveToHistory) {
+                repository.getSavedProgress(uri.toString())
+            } else {
+                null
+            }
+            val (result, entity) = repository.openAndRegisterDocument(
+                uri = uri,
+                password = password,
+                saveToHistory = saveToHistory
+            )
 
             when (result) {
                 is PdfOpenResult.Success -> {
@@ -1154,6 +1169,7 @@ class ReaderViewModel(
     }
 
     private fun persistProgress() {
+        if (!currentSaveToHistory) return
         val uriStr = activeUri?.toString() ?: return
         val state = _uiState.value
         viewModelScope.launch {
@@ -1161,11 +1177,26 @@ class ReaderViewModel(
         }
     }
 
+    fun cleanupExternalSessionIfNeeded() {
+        if (!currentSaveToHistory) {
+            CoroutineScope(Dispatchers.IO).launch {
+                repository.pdfEngine.close()
+                repository.cleanupExternalTempFiles()
+            }
+        }
+    }
+
     override fun onCleared() {
         searchJob?.cancel()
         preloadSearchJob?.cancel()
         pageDimensionsJob?.cancel()
-        CoroutineScope(Dispatchers.IO).launch { repository.pdfEngine.close() }
+        val shouldCleanExternal = !currentSaveToHistory
+        CoroutineScope(Dispatchers.IO).launch {
+            repository.pdfEngine.close()
+            if (shouldCleanExternal) {
+                repository.cleanupExternalTempFiles()
+            }
+        }
         super.onCleared()
     }
 

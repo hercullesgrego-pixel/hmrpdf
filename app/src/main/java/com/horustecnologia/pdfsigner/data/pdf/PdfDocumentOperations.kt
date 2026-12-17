@@ -397,9 +397,9 @@ class PdfDocumentOperations(
             for (txt in annotations.texts) {
                 val font = if (txt.isBold) PDType1Font.HELVETICA_BOLD else PDType1Font.HELVETICA
                 val fontSize = txt.fontSizePt.coerceIn(6f, 72f)
-                val r = Color.red(txt.colorArgb)
-                val g = Color.green(txt.colorArgb)
-                val b = Color.blue(txt.colorArgb)
+                val r = Color.red(txt.colorArgb) / 255f
+                val g = Color.green(txt.colorArgb) / 255f
+                val b = Color.blue(txt.colorArgb) / 255f
 
                 stream.saveGraphicsState()
                 stream.setNonStrokingColor(r, g, b)
@@ -426,15 +426,15 @@ class PdfDocumentOperations(
                 val badgeSize = 14f
                 val nx = originX + note.xFraction * pageWidth
                 val ny = originY + pageHeight - (note.yFraction * pageHeight) - badgeSize
-                val r = Color.red(note.colorArgb)
-                val g = Color.green(note.colorArgb)
-                val b = Color.blue(note.colorArgb)
+                val r = Color.red(note.colorArgb) / 255f
+                val g = Color.green(note.colorArgb) / 255f
+                val b = Color.blue(note.colorArgb) / 255f
 
                 stream.saveGraphicsState()
                 stream.setNonStrokingColor(r, g, b)
                 stream.addRect(nx, ny, badgeSize, badgeSize)
                 stream.fill()
-                stream.setStrokingColor(60, 60, 60)
+                stream.setStrokingColor(60f / 255f, 60f / 255f, 60f / 255f)
                 stream.setLineWidth(0.8f)
                 stream.addRect(nx, ny, badgeSize, badgeSize)
                 stream.stroke()
@@ -460,9 +460,9 @@ class PdfDocumentOperations(
         pageHeight: Float
     ) {
         if (stroke.points.isEmpty()) return
-        val r = Color.red(stroke.colorArgb)
-        val g = Color.green(stroke.colorArgb)
-        val b = Color.blue(stroke.colorArgb)
+        val r = Color.red(stroke.colorArgb) / 255f
+        val g = Color.green(stroke.colorArgb) / 255f
+        val b = Color.blue(stroke.colorArgb) / 255f
         val alpha = Color.alpha(stroke.colorArgb) / 255f
         val lineWidth = max(1f, stroke.strokeWidthFraction * pageWidth)
 

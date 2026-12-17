@@ -385,25 +385,27 @@ class PdfTextSearcher(private val context: Context) {
     }
 
     private suspend fun recognizePageWithOcr(renderer: PdfRenderer, pageIndex: Int): String {
-        var bitmap: Bitmap? = null
+        var renderedBitmap: Bitmap? = null
         return try {
-            renderer.openPage(pageIndex).use { page ->
+            val bmp = renderer.openPage(pageIndex).use { page ->
                 val pageW = page.width.coerceAtLeast(1)
                 val pageH = page.height.coerceAtLeast(1)
                 // Escala 1.2x (~2x mais rápido no ML Kit mantendo boa precisão em documentos)
                 val targetWidth = (pageW * 1.2f).toInt().coerceIn(720, 1280)
                 val scale = targetWidth.toFloat() / pageW.toFloat()
                 val targetHeight = (pageH * scale).toInt().coerceAtLeast(720)
-                bitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
-                Canvas(bitmap!!).drawColor(Color.WHITE)
-                page.render(bitmap!!, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888).also { created ->
+                    renderedBitmap = created
+                    Canvas(created).drawColor(Color.WHITE)
+                    page.render(created, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                }
             }
-            val result = textRecognizer.process(InputImage.fromBitmap(bitmap!!, 0)).await()
+            val result = textRecognizer.process(InputImage.fromBitmap(bmp, 0)).await()
             result.text
         } catch (_: Exception) {
             ""
         } finally {
-            bitmap?.recycle()
+            renderedBitmap?.recycle()
         }
     }
 
